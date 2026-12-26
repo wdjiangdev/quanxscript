@@ -31,3 +31,10 @@ hostname = superapp-public.kiwa-tech.com
 收到「海底捞凭证抓取 / 已更新青龙 HDL_COOKIE」通知即成功。
 
 之后青龙里跑签到脚本即可，变量格式为 `openId#uid`，多账号每行一个。
+
+## 常见错误：导入 JS 文件报「未识别到可导入的规则」
+
+`qx_haidilao_capture.js` 是脚本，不是重写规则，不能直接当重写资源导入。
+要导入的是规则文件 `haidilao.conf`；但 conf 里青龙参数是占位符，
+远程导入后改不了，所以实际使用请按上面手动添加本地规则并填真实参数，
+导入 conf 只适合确认规则格式。
