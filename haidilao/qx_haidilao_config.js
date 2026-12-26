@@ -63,13 +63,13 @@ if (method === "POST" && url.indexOf("/save") !== -1) {
   }
 } else {
   const configured = $prefs.valueForKey("hdl_client_id") ? "已配置（重新提交可覆盖）" : "未配置";
-  const savedUrl = $prefs.valueForKey("hdl_ql_url") || "http://192.168.1.10:5700";
+  const savedUrl = $prefs.valueForKey("hdl_ql_url") || "";
   $done(
     page(
       "<h3>海底捞抓取配置</h3>" +
         "<p>当前状态：" + configured + "</p>" +
         '<form method="POST" action="/save">' +
-        '<p>青龙地址<br><input name="ql_url" style="width:100%;padding:8px" value="' +
+        '<p>青龙地址（填你自己的，如 http://192.168.x.x:5700）<br><input name="ql_url" style="width:100%;padding:8px" placeholder="http://192.168.x.x:5700" value="' +
         savedUrl + '"></p>' +
         '<p>client_id<br><input name="client_id" style="width:100%;padding:8px" autocomplete="off"></p>' +
         '<p>client_secret<br><input name="client_secret" type="password" style="width:100%;padding:8px" autocomplete="off"></p>' +

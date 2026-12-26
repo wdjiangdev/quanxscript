@@ -96,7 +96,9 @@ async function qlFetch(opts) {
     $prefs.setValueForKey(hashCode(value), "hdl_last_hash");
     $notify(TITLE, "已更新青龙 HDL_COOKIE", "openId#uid 已直达青龙，未经聊天");
   } catch (e) {
-    $notify(TITLE, "抓取/上传失败", String((e && e.message) || e));
+    const host = ($prefs.valueForKey("hdl_ql_url") || "").replace(/^https?:\/\//, "");
+    $notify(TITLE, "抓取/上传失败",
+      (host ? "青龙地址 " + host + "；" : "") + String((e && e.message) || e));
   }
   $done({});
 })();
