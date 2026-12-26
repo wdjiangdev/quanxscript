@@ -14,15 +14,23 @@
 2. Quantumult X 的「重写」和「MitM」已开启，MitM 证书已安装并在
    iOS 设置 → 通用 → 关于本机 → 证书信任设置里打开完全信任。
 
-## QX 本地重写规则
+## 引用重写（推荐）
 
-配置 → 重写 → 重写规则，手动添加（`#` 后换成自己的青龙地址和应用密钥，
-只存在手机本地）：
+QX 配置 → 重写 → 重写资源，添加远程资源（标签随便填，如「海底捞」）：
 
 ```
-^https://superapp-public\.kiwa-tech\.com/api/gateway/login/center/login/wechatLogin url script-request-body https://raw.githubusercontent.com/wdjiangdev/quanxscript/master/haidilao/qx_haidilao_capture.js#ql_url=http://192.168.1.10:5700&client_id=xxx&client_secret=xxx
-hostname = superapp-public.kiwa-tech.com
+https://raw.githubusercontent.com/wdjiangdev/quanxscript/master/haidilao/haidilao.conf
 ```
+
+导入后 Safari 打开配置页，填青龙地址和应用密钥保存
+（参数只存手机本地，不进仓库、不进规则）：
+
+```
+http://haidilao.config/
+```
+
+注意不要把 `qx_haidilao_capture.js` 当重写资源导入，
+那是脚本不是规则，会报「未识别到可导入的规则」。
 
 ## 使用
 
@@ -32,9 +40,12 @@ hostname = superapp-public.kiwa-tech.com
 
 之后青龙里跑签到脚本即可，变量格式为 `openId#uid`，多账号每行一个。
 
-## 常见错误：导入 JS 文件报「未识别到可导入的规则」
+## 备选：本地规则带参数
 
-`qx_haidilao_capture.js` 是脚本，不是重写规则，不能直接当重写资源导入。
-要导入的是规则文件 `haidilao.conf`；但 conf 里青龙参数是占位符，
-远程导入后改不了，所以实际使用请按上面手动添加本地规则并填真实参数，
-导入 conf 只适合确认规则格式。
+不想用配置页，也可以手动添加本地规则，`#` 后带青龙参数
+（只存在手机本地）：
+
+```
+^https://superapp-public\.kiwa-tech\.com/api/gateway/login/center/login/wechatLogin url script-request-body https://raw.githubusercontent.com/wdjiangdev/quanxscript/master/haidilao/qx_haidilao_capture.js#ql_url=http://192.168.1.10:5700&client_id=xxx&client_secret=xxx
+hostname = superapp-public.kiwa-tech.com
+```

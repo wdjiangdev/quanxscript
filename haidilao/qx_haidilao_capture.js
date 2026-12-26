@@ -2,9 +2,9 @@
 // 拦截 wechatLogin 请求体，提取 openId/uid，更新青龙环境变量。
 // 凭证只从手机发往自家青龙，不显示、不外发；通知只报结果不报值。
 //
-// 重写规则（QX 本地规则，# 后参数换成自己的青龙地址和应用密钥）：
-// ^https://superapp-public\.kiwa-tech\.com/api/gateway/login/center/login/wechatLogin url script-request-body https://raw.githubusercontent.com/wdjiangdev/quanxscript/master/haidilao/qx_haidilao_capture.js#ql_url=http://192.168.1.10:5700&client_id=xxx&client_secret=xxx
-// hostname = superapp-public.kiwa-tech.com
+// 用法（引用重写）：QX 重写资源导入同目录 haidilao.conf，
+// 然后 Safari 打开 http://haidilao.config/ 填青龙参数保存（只存手机本地）。
+// 也支持本地规则 # 后带参数：#ql_url=http://192.168.1.10:5700&client_id=xxx&client_secret=xxx
 
 const TITLE = "海底捞凭证抓取";
 
@@ -48,15 +48,18 @@ async function qlFetch(opts) {
     }
 
     const args = parseArgument();
-    const base = (args.ql_url || "").replace(/\/$/, "");
-    if (!base || !args.client_id || !args.client_secret) {
-      $notify(TITLE, "未配置青龙参数", "重写规则 argument 里缺 ql_url/client_id/client_secret");
+    const pick = (v, key) => (v && v !== "xxx" ? v : $prefs.valueForKey(key) || "");
+    const base = pick(args.ql_url, "hdl_ql_url").replace(/\/$/, "");
+    const clientId = pick(args.client_id, "hdl_client_id");
+    const clientSecret = pick(args.client_secret, "hdl_client_secret");
+    if (!base || !clientId || !clientSecret) {
+      $notify(TITLE, "未配置青龙参数", "Safari 打开 http://haidilao.config/ 填青龙地址和应用密钥");
       $done({});
       return;
     }
 
     const auth = await qlFetch({
-      url: `${base}/open/auth/token?client_id=${encodeURIComponent(args.client_id)}&client_secret=${encodeURIComponent(args.client_secret)}`,
+      url: `${base}/open/auth/token?client_id=${encodeURIComponent(clientId)}&client_secret=${encodeURIComponent(clientSecret)}`,
       method: "GET",
     });
     const token = auth && auth.data && auth.data.token;
