@@ -23,6 +23,7 @@ async function main() {
   const haystack = cookie + ";" + ($request.body || "") + ";" + ($request.url || "");
   const pinM =
     cookie.match(/(?:^|;\s*)pin=([^;]+)/) ||
+    cookie.match(/(?:^|;\s*)pt_pin=([^;]+)/) ||
     haystack.match(/(?:^|[;&\s])pin=([^;&]+)/);
   const wskeyM = haystack.match(/wskey=([^;&\s]+)/);
   console.log(
