@@ -25,6 +25,10 @@ async function main() {
     cookie.match(/(?:^|;\s*)pin=([^;]+)/) ||
     haystack.match(/(?:^|[;&\s])pin=([^;&]+)/);
   const wskeyM = haystack.match(/wskey=([^;&\s]+)/);
+  console.log(
+    "[wskey] pin=" + !!pinM + " wskey=" + !!wskeyM +
+    " cookieKeys=" + cookie.split(";").map((p) => p.trim().split("=")[0]).join(","),
+  );
   if (!pinM || !wskeyM) {
     // 诊断：脚本触发了但请求里没 wskey，每小时最多通知一次
     const now = Date.now();
