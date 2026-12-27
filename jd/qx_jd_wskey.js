@@ -20,9 +20,21 @@ function hashCode(s) {
 async function main() {
   const headers = $request.headers || {};
   const cookie = headers.Cookie || headers.cookie || "";
-  const pinM = cookie.match(/(?:^|;\s*)pin=([^;]+)/);
-  const wskeyM = cookie.match(/(?:^|;\s*)wskey=([^;]+)/);
-  if (!pinM || !wskeyM) return done();
+  const haystack = cookie + ";" + ($request.body || "") + ";" + ($request.url || "");
+  const pinM =
+    cookie.match(/(?:^|;\s*)pin=([^;]+)/) ||
+    haystack.match(/(?:^|[;&\s])pin=([^;&]+)/);
+  const wskeyM = haystack.match(/wskey=([^;&\s]+)/);
+  if (!pinM || !wskeyM) {
+    // 诊断：脚本触发了但请求里没 wskey，每小时最多通知一次
+    const now = Date.now();
+    const last = Number($prefs.valueForKey("jd_wskey_diag_at") || 0);
+    if (now - last > 3600000) {
+      $prefs.setValueForKey(String(now), "jd_wskey_diag_at");
+      $notify(TITLE, "脚本已触发，但请求里没 wskey", "请进京东「我的」页面再试");
+    }
+    return done();
+  }
 
   const pin = pinM[1];
   const wskey = wskeyM[1];
