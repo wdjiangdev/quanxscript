@@ -45,12 +45,12 @@ if (method === "POST" && url.indexOf("/save") !== -1) {
     const qlUrl = (form.ql_url || "").trim().replace(/\/$/, "");
     const clientId = (form.client_id || "").trim();
     const clientSecret = (form.client_secret || "").trim();
-    if (!qlUrl || !clientId || !clientSecret) {
-      $done(page('<h3>没填全</h3><p>三个都要填。<a href="/">返回</a></p>'));
+    if (!qlUrl) {
+      $done(page('<h3>没填全</h3><p>青龙地址要填，id/secret 留空表示不改。<a href="/">返回</a></p>'));
     } else {
       $prefs.setValueForKey(qlUrl, "hdl_ql_url");
-      $prefs.setValueForKey(clientId, "hdl_client_id");
-      $prefs.setValueForKey(clientSecret, "hdl_client_secret");
+      if (clientId) $prefs.setValueForKey(clientId, "hdl_client_id");
+      if (clientSecret) $prefs.setValueForKey(clientSecret, "hdl_client_secret");
       $notify(TITLE, "青龙参数已保存", "只存在手机本地，现在可以删小程序重开登录抓取");
       $done(
         page(
